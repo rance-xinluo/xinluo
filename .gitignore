@@ -1,0 +1,17 @@
+# 不公开的内部材料（发布仓库只含开源插件本体）
+STATUS.md
+DEVELOPMENT.md
+project.yaml
+docs/concepts/
+docs/reviews/
+docs/product/
+docs/theme-plum-wang-mian-ink-plum.jpg
+test/real-model-smoke.mjs
+
+# 构建与本地缓存
+node_modules/
+dist/
+_scratch/
+*.log
+.DS_Store
+Thumbs.db

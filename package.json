@@ -1,0 +1,68 @@
+{
+  "name": "dsh-xinluo",
+  "version": "0.3.7",
+  "private": false,
+  "description": "A quiet notebook of taste and decisions for DeepSeek Harness.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rance-xinluo/xinluo.git"
+  },
+  "homepage": "https://github.com/rance-xinluo/xinluo#readme",
+  "bugs": {
+    "url": "https://github.com/rance-xinluo/xinluo/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "plugin",
+    "memory",
+    "taste",
+    "decisions"
+  ],
+  "engines": {
+    "dsh": "^0.4.0-rc.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/preview.jpg",
+    "README.md",
+    "README.en.md",
+    "screenshots.json",
+    "LICENSE",
+    "test/*.test.mjs"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-action-cards"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node test/host.test.mjs && node test/capture.test.mjs && node test/client-wiring.test.mjs && node test/concurrency.test.mjs && node test/recall.test.mjs && node test/action-cards.test.mjs && node test/conclusion.test.mjs && node test/scope.test.mjs && node test/shine.test.mjs && node test/reliability.test.mjs && node test/neutral.test.mjs && node test/rejudge.test.mjs && node test/memory.test.mjs"
+  }
+}
