@@ -1,6 +1,6 @@
 {
   "name": "dsh-xinluo",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "private": false,
   "description": "A quiet notebook of taste and decisions for DeepSeek Harness.",
   "type": "module",
@@ -63,6 +63,6 @@
     }
   },
   "scripts": {
-    "test": "node test/host.test.mjs && node test/capture.test.mjs && node test/client-wiring.test.mjs && node test/concurrency.test.mjs && node test/recall.test.mjs && node test/action-cards.test.mjs && node test/conclusion.test.mjs && node test/scope.test.mjs && node test/shine.test.mjs && node test/reliability.test.mjs && node test/neutral.test.mjs && node test/rejudge.test.mjs && node test/memory.test.mjs"
+    "test": "node test/host.test.mjs && node test/i18n.test.mjs && node test/capture.test.mjs && node test/client-wiring.test.mjs && node test/concurrency.test.mjs && node test/recall.test.mjs && node test/action-cards.test.mjs && node test/conclusion.test.mjs && node test/scope.test.mjs && node test/shine.test.mjs && node test/reliability.test.mjs && node test/neutral.test.mjs && node test/rejudge.test.mjs && node test/memory.test.mjs"
   }
 }

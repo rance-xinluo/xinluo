@@ -48,6 +48,7 @@ test('xinluo host: empty state, seal one 心迹, read it back, reject bad input'
     '/xinluo/api/decide',
     '/xinluo/api/export',
     '/xinluo/api/import',
+    '/xinluo/api/locale',
     '/xinluo/api/records',
     '/xinluo/api/scope/induct',
     '/xinluo/api/settings',
@@ -88,6 +89,8 @@ test('xinluo host: empty state, seal one 心迹, read it back, reject bad input'
       collision: true, object: true, taste: true, source: true,
     });
     assert.equal(initial.data.settings.renderTheme, 'plum');
+    assert.equal(initial.data.settings.language, 'auto', 'host output language follows the system by default');
+    assert.equal(initial.data.settings.uiLanguage, '');
     assert.equal(Object.prototype.hasOwnProperty.call(initial.data.settings, 'nodeStyle'), false);
     assert.match(initial.data.dataDir, /xinluo$/);
     const exportedResponse = await fetch(`${base}/xinluo/api/export`);
@@ -157,6 +160,37 @@ test('xinluo host: empty state, seal one 心迹, read it back, reject bad input'
     const edgeReadback = await fetch(`${base}/xinluo/api/state`).then(response => response.json());
     assert.equal(edgeReadback.data.settings.edgeTypes.taste, false);
     assert.equal(edgeReadback.data.settings.edgeTypes.collision, true);
+
+    const localeResponse = await fetch(`${base}/xinluo/api/locale`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ uiLanguage: 'en' }),
+    });
+    assert.equal(localeResponse.status, 200);
+    assert.equal((await localeResponse.json()).data.settings.uiLanguage, 'en');
+    const localeReadback = await fetch(`${base}/xinluo/api/state`).then(response => response.json());
+    assert.equal(localeReadback.data.settings.uiLanguage, 'en');
+    const localeBad = await fetch(`${base}/xinluo/api/locale`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ uiLanguage: 'fr' }),
+    });
+    assert.equal(localeBad.status, 400);
+    const languageResponse = await fetch(`${base}/xinluo/api/settings`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ language: 'en' }),
+    });
+    assert.equal(languageResponse.status, 200);
+    assert.equal((await languageResponse.json()).data.settings.language, 'en');
+    const languageReadback = await fetch(`${base}/xinluo/api/state`).then(response => response.json());
+    assert.equal(languageReadback.data.settings.language, 'en');
+    const languageBad = await fetch(`${base}/xinluo/api/settings`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ language: 'fr' }),
+    });
+    assert.equal(languageBad.status, 400);
     const themeResponse = await fetch(`${base}/xinluo/api/settings`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

@@ -17,7 +17,7 @@ Install DSH 0.4.x, then add the plugin package from the DSH plugins page, or use
 dsh plugin --profile default add dsh-xinluo
 
 # Or install a local tarball (replace the path with its actual location)
-dsh plugin --profile default add .\dsh-xinluo-0.3.7.tgz
+dsh plugin --profile default add .\dsh-xinluo-0.3.8.tgz
 ```
 
 The package name is `dsh-xinluo`. After installing, enable it on the plugins page. After updating the plugin, refresh the page if the UI does not change right away; if a new host API was added, disable and re-enable Xinluo in the plugins page, or restart DSH.
@@ -28,7 +28,7 @@ The package name is `dsh-xinluo`. After installing, enable it on the plugins pag
 2. At the end of each turn, Xinluo writes the trade-offs worth keeping as **初拟** candidates. Click Seal to make one a heart-print, Not taken to reject it, or Hold to set it aside. Candidates never become constraints on their own.
 3. Sealed heart-prints enter the graph. With auto-draft on (click the green light), a new sealing makes Xinluo scan sealed heart-prints and turn genuinely conflicting pairs into **照见** candidates: click For or Against to take that side; the other retires (old text and reason are kept), and the 照见 becomes a yearring. Dismiss retires both sides; 悬照 keeps it for later. In 进一言 you can write a new opinion in the card and it is re-judged automatically; the result also goes to **Conclusion candidates** and only takes effect when you click Seal. If you have no opinion, open the 进一言 fold on the right-panel 照见 card and click **没意见，请断**: AI decides, returns a conclusion candidate with its reasons, and it still only takes effect when you click Seal. AI can synthesize both positions into a new heart-print (**New standpoint**; both originals stay), or only add a qualification to the two positions (**Qualify**; no new heart-print, both originals stay). Qualify does not change the two original decisions; the qualified wording lives only in the conclusion summary, adds no heart-print, and is not in the always-on title digest. A New standpoint heart-print is read-only until you seal it; click Reopen if you are not satisfied.
 4. Handwriting is always available: click “Write the first 心迹” or “Add another 心迹”, and fill in 心印 / 境 / 物 / 定见 / 别枝. After you write the heart-print and decision, AI fills 境 and 物 in the background and you can edit them; the project is inducted by AI too.
-5. Settings are under **Plugins → Xinluo → Settings**: edge toggles, theme, three seal levels (且听 · wide / 记取 · standard / 莫违 · strict), and export backup.
+5. Settings are under **Plugins → Xinluo → Settings**: edge toggles, theme, three seal levels (且听 · wide / 记取 · standard / 莫违 · strict), language (Follow system / 中文 / English — picking 中文 or English switches both the interface and AI output text; Follow system keeps the interface on DSH’s language), and export backup.
 
 ## Privacy and data flow
 

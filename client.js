@@ -226,6 +226,18 @@ window.__ModuleLoader__.load({
       conclusionReject: '退回重议',
       conclusionError: '结论候选没落定：',
       conclusionsSettledLabel: '已落定',
+      langLabel: '语言',
+      langHint: '选「中文 / English」时界面与输出文本（AI 判词、品味记忆、提示与错误）一起切；「跟随系统」时界面由 DSH 语言决定。',
+      langAuto: '跟随系统',
+      langAutoNote: '按界面语言走；读不到时回落中文。',
+      langZh: '中文',
+      langZhNote: '输出文本固定中文。',
+      langEn: 'English',
+      langEnNote: '输出文本固定英文；心印 / 境 / 物等名相保留中文。',
+      langError: '语言设置没有保存：',
+      langSavedAuto: '已保存：AI 输出文本跟随系统——按界面语言走，读不到时回落中文。界面语言仍由 DSH 设置决定（DSH 设置 → 语言）。',
+      langSavedZh: '已保存：界面与 AI 输出文本（品味记忆、自动初拟、错误提示、召回结果）都已切到中文。',
+      langSavedEn: '已保存：界面与 AI 输出文本（品味记忆、自动初拟、错误提示、召回结果）都已切到英文。心印 / 境 / 物等名相保留中文。',
     };
 
     const en = {
@@ -299,15 +311,15 @@ window.__ModuleLoader__.load({
       autoEnabledHint: 'After each turn, reads it once with this turn’s model (up to 900 characters of reasoning excerpt), together with excerpts of sealed and rejected heart-prints; drafts only, never sealed. Click to turn off.',
       pendingTitle: 'Awaiting a seal',
       pendingHint: 'Drafted from conversation; not a constraint yet.',
-      shineCandidatesTitle: '照见 candidates',
+      shineCandidatesTitle: 'Shine (照见) candidates',
       shineCandidatesHint: 'Clashes the AI found in your heart-traces. Pick For or Against to take that side and let the 照见 enter the yearrings; Dismiss retires both heart-prints.',
       shineDeferredGroupTitle: 'Held (悬照)',
       shineDeferredGroupHint: 'Held 照见 wait here, folded away. Open to pick a side, dismiss, or add a view.',
       shineReject: 'Dismiss',
       shineDecideError: 'Could not decide the 照见 candidate: ',
-      shineDefer: '悬照',
-      shineDeferred: '悬照中',
-      shineOpinion: '进一言',
+      shineDefer: 'Hold (悬照)',
+      shineDeferred: 'Held (悬照)',
+      shineOpinion: 'Add a view (进一言)',
       shineOpinionPlaceholder: 'I see it differently…',
       shineOpinionSubmit: 'Add my view, re-judge',
       shineOpinionSaved: 'New opinion saved; awaiting re-judgment',
@@ -325,7 +337,7 @@ window.__ModuleLoader__.load({
       shinePickB: 'Take Against: Against stays, For retires (old text kept).',
       shineRejectHint: 'Dismiss: both heart-prints retire (old text and reasons kept).',
       shineActionHint: 'Click For or Against to take that side: the other retires and the 照见 becomes a yearring. Dismiss retires both heart-prints. Hold keeps it for later. Discuss lets you add a view for re-judgment, or let AI decide if you have no view.',
-      shineActionHintCard: 'Click For or Against to take that side: the other retires and the 照见 becomes a yearring. Dismiss retires both heart-prints. 悬照 keeps it for later. 进一言 adds a view and re-judges; the conclusion still needs Seal in the right panel.',
+      shineActionHintCard: 'Click For or Against to take that side: the other retires and the 照见 becomes a yearring. Dismiss retires both heart-prints. Hold keeps it for later. Add a view re-judges with your opinion; the conclusion still needs Seal in the right panel.',
       shineRetiredCount: 'retired heart-print(s) (old text kept; decision and alternatives are not recalled directly, though settled conclusion summaries may mention their titles)',
       shineRetiredHint: 'Retiring only removes a heart-print from the active 心络: its old text, decision and reason stay on file.',
       confirm: 'Seal',
@@ -445,6 +457,18 @@ window.__ModuleLoader__.load({
       conclusionReject: 'Reopen',
       conclusionError: 'Could not settle the conclusion: ',
       conclusionsSettledLabel: 'Settled',
+      langLabel: 'Language',
+      langHint: 'Pick 中文 / English to switch both the interface and Xinluo output text (AI verdicts, taste memory, hints and errors); Follow system keeps the interface on DSH’s language.',
+      langAuto: 'Follow system',
+      langAutoNote: 'Matches the interface language; falls back to Chinese when it cannot be read.',
+      langZh: '中文',
+      langZhNote: 'Output text stays Chinese.',
+      langEn: 'English',
+      langEnNote: 'Output text stays English; term anchors like 心印 / 境 / 物 keep their Chinese names.',
+      langError: 'Language setting not saved: ',
+      langSavedAuto: 'Saved: AI output text follows the system — it matches the interface language and falls back to Chinese when it cannot be read. The interface language is still set in DSH (DSH Settings → Language).',
+      langSavedZh: 'Saved: the interface and AI output text (taste memory, auto-draft, error messages, recall) are now Chinese.',
+      langSavedEn: 'Saved: the interface and AI output text (taste memory, auto-draft, error messages, recall) are now English. 心印 / 境 / 物 and other names stay Chinese.',
     };
 
     const CSS = `
@@ -848,6 +872,59 @@ window.__ModuleLoader__.load({
       return payload.data;
     }
 
+    // Stored heart-traces keep their Chinese source text; when the interface
+    // is English and a record carries an `en` display block, show the English
+    // copy instead. Raw state stays untouched so actions and ids never move.
+    function uiLang() {
+      try {
+        return String(localeBridge?.getLocale?.().active ?? '').toLowerCase().startsWith('en') ? 'en' : 'zh';
+      } catch {
+        return 'zh';
+      }
+    }
+
+    function localizeRecord(rec) {
+      if (!rec || typeof rec !== 'object' || !rec.en) return rec;
+      const en = rec.en;
+      return {
+        ...rec,
+        title: en.title ?? rec.title,
+        taste: en.taste ?? rec.taste,
+        decision: en.decision ?? rec.decision,
+        alternatives: en.alternatives ?? rec.alternatives,
+        domain: en.domain ?? rec.domain,
+        objects: en.objects ?? rec.objects,
+        project: en.project ?? rec.project,
+      };
+    }
+
+    function localizeNote(item) {
+      if (!item || typeof item !== 'object' || !item.en) return item;
+      const en = item.en;
+      return {
+        ...item,
+        title: en.title ?? item.title,
+        note: en.note ?? item.note,
+        summary: en.summary ?? item.summary,
+        shineTitle: en.shineTitle ?? item.shineTitle,
+        newRecord: item.newRecord ? localizeRecord(item.newRecord) : item.newRecord,
+      };
+    }
+
+    function localizeState(state) {
+      if (!state || typeof state !== 'object') return state;
+      if (uiLang() !== 'en') return state;
+      const mapList = (list, fn) => (Array.isArray(list) ? list.map(fn) : list);
+      return {
+        ...state,
+        records: mapList(state.records, localizeRecord),
+        collisions: mapList(state.collisions, localizeNote),
+        shineCandidates: mapList(state.shineCandidates, localizeNote),
+        conclusions: mapList(state.conclusions, localizeNote),
+        conclusionCandidates: mapList(state.conclusionCandidates, localizeNote),
+      };
+    }
+
     function useXinluoData() {
       const [state, setState] = useState(null);
       const [loading, setLoading] = useState(true);
@@ -882,7 +959,7 @@ window.__ModuleLoader__.load({
         return () => window.removeEventListener('xinluo:settings-changed', refresh);
       }, []);
 
-      return { state, setState, loading, error, retry: () => setReload(n => n + 1) };
+      return { state: localizeState(state), setState, loading, error, retry: () => setReload(n => n + 1) };
     }
 
     const EDGE_TYPE_ORDER = ['collision', 'object', 'taste', 'source'];
@@ -905,6 +982,14 @@ window.__ModuleLoader__.load({
       { id: 'standard', nameKey: 'memoryLevelStandard', tagKey: 'memoryLevelStandardTag', noteKey: 'memoryLevelStandardNote' },
       { id: 'strict', nameKey: 'memoryLevelStrict', tagKey: 'memoryLevelStrictTag', noteKey: 'memoryLevelStrictNote' },
     ];
+    const LANGUAGE_OPTIONS = [
+      { id: 'auto', nameKey: 'langAuto', noteKey: 'langAutoNote' },
+      { id: 'zh', nameKey: 'langZh', noteKey: 'langZhNote' },
+      { id: 'en', nameKey: 'langEn', noteKey: 'langEnNote' },
+    ];
+    function normalizeLanguageSetting(value) {
+      return LANGUAGE_OPTIONS.some(option => option.id === value) ? value : 'auto';
+    }
     function normalizeMemoryStrictness(value) {
       return MEMORY_STRICTNESS_OPTIONS.some(option => option.id === value) ? value : 'standard';
     }
@@ -2557,6 +2642,37 @@ window.__ModuleLoader__.load({
       );
     }
 
+    function XinluoLanguagePicker({ language, busy, error, onPick, t }) {
+      return h(
+        'div',
+        { className: 'xl-edge-controls' },
+        h(
+          'div',
+          { className: 'xl-edge-controls-head' },
+          h('span', { className: 'xl-edge-controls-title' }, t('langLabel')),
+          h('span', { className: 'xl-edge-controls-hint' }, t('langHint')),
+        ),
+        h(
+          'div',
+          { className: 'xl-memory-levels', role: 'group', 'aria-label': t('langLabel') },
+          LANGUAGE_OPTIONS.map(option => h(
+            'button',
+            {
+              key: option.id,
+              type: 'button',
+              className: 'xl-memory-level',
+              'aria-pressed': language === option.id ? 'true' : 'false',
+              disabled: busy,
+              onClick: () => onPick(option.id),
+            },
+            h('span', { className: 'xl-memory-level-name' }, t(option.nameKey)),
+            h('span', { className: 'xl-memory-level-note' }, t(option.noteKey)),
+          )),
+        ),
+        error ? h('div', { className: 'xl-error', role: 'alert' }, `${t('langError')}${error}`) : null,
+      );
+    }
+
     function XinluoRenderPicker({ renderTheme, busy, error, onPick, t }) {
       return h(
         'div',
@@ -2607,6 +2723,9 @@ window.__ModuleLoader__.load({
       const [edgeError, setEdgeError] = useState('');
       const [memoryBusy, setMemoryBusy] = useState(false);
       const [memoryError, setMemoryError] = useState('');
+      const [langBusy, setLangBusy] = useState(false);
+      const [langError, setLangError] = useState('');
+      const [langNotice, setLangNotice] = useState('');
       const [importBusy, setImportBusy] = useState(false);
       const [importError, setImportError] = useState('');
       const [importMessage, setImportMessage] = useState('');
@@ -2616,6 +2735,7 @@ window.__ModuleLoader__.load({
       const settled = records.filter(record => isSealedStatus(record.status));
       const renderTheme = normalizeRenderTheme(state?.settings?.renderTheme);
       const memoryStrictness = normalizeMemoryStrictness(state?.settings?.memoryStrictness);
+      const language = normalizeLanguageSetting(state?.settings?.language);
       const edgeTypes = { ...defaultEdgeTypes(), ...(state?.settings?.edgeTypes || {}) };
       const edgeCounts = useMemo(
         () => countEdgeTypes(deriveEdges(settled, collisions, defaultEdgeTypes())),
@@ -2677,6 +2797,50 @@ window.__ModuleLoader__.load({
           setMemoryError(String(reason && reason.message ? reason.message : reason));
         } finally {
           setMemoryBusy(false);
+        }
+      }
+
+      function applyUiLocale(nextLanguage) {
+        // Picking 中文/English switches the whole DSH interface too, so the
+        // setting matches what the user expects from a language picker.
+        // 跟随系统 leaves DSH's own preference alone.
+        if (nextLanguage !== 'zh' && nextLanguage !== 'en') return;
+        try {
+          localeBridge?.setLocale?.(nextLanguage);
+        } catch {
+          // locale service optional; host output text still follows the setting
+        }
+      }
+
+      async function handlePickLanguage(nextLanguage) {
+        if (langBusy) return;
+        if (nextLanguage === language) {
+          // Clicking the already-active option still confirms what that
+          // language means and re-aligns the UI, so the control never feels dead.
+          applyUiLocale(nextLanguage);
+          setLangNotice(t(nextLanguage === 'en' ? 'langSavedEn'
+            : nextLanguage === 'zh' ? 'langSavedZh' : 'langSavedAuto'));
+          return;
+        }
+        setLangBusy(true);
+        setLangError('');
+        setLangNotice('');
+        try {
+          const result = await callApi('/settings', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ language: nextLanguage }),
+          });
+          data.setState(previous => previous ? { ...previous, settings: result.settings } : previous);
+          window.dispatchEvent(new Event('xinluo:settings-changed'));
+          applyUiLocale(nextLanguage);
+          // Say plainly what changed so the click never feels like a no-op.
+          setLangNotice(t(nextLanguage === 'en' ? 'langSavedEn'
+            : nextLanguage === 'zh' ? 'langSavedZh' : 'langSavedAuto'));
+        } catch (reason) {
+          setLangError(String(reason && reason.message ? reason.message : reason));
+        } finally {
+          setLangBusy(false);
         }
       }
 
@@ -2752,6 +2916,11 @@ window.__ModuleLoader__.load({
           ),
           importError ? h('div', { className: 'xl-error', role: 'alert' }, `${t('importError')}${importError}`) : null,
           importMessage ? h('div', { className: 'xl-hint', role: 'status' }, importMessage) : null,
+          h(XinluoLanguagePicker, {
+            language, busy: langBusy, error: langError,
+            onPick: handlePickLanguage, t,
+          }),
+          langNotice ? h('div', { className: 'xl-hint', role: 'status' }, langNotice) : null,
           h(XinluoMemoryLevelPicker, {
             strictness: memoryStrictness, busy: memoryBusy, error: memoryError,
             onPick: handlePickMemoryStrictness, t,
@@ -3436,12 +3605,39 @@ window.__ModuleLoader__.load({
 
     const dictionaries = { zh, en };
 
+    // Bridge to the host locale service, assigned in apply() so the config
+    // page components (defined above it) can switch the whole UI language.
+    let localeBridge = null;
+
     return {
       inject: ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight', 'actionCards'],
       apply(ctx) {
         const id = 'dsh-xinluo';
         ctx.effect(() => ctx.locale.register('xinluo', dictionaries), 'xinluo: labels');
         const t = ctx.locale.bind('xinluo');
+        localeBridge = ctx.locale;
+
+        // Mirror the active UI language to the host so 'auto' host output
+        // (prompts, taste memory, errors) follows what the user actually sees.
+        const pushUiLanguage = () => {
+          try {
+            const active = String(ctx.locale.getLocale?.().active ?? '').toLowerCase();
+            const lang = active.startsWith('zh') ? 'zh' : active.startsWith('en') ? 'en' : '';
+            if (!lang) return;
+            fetch('/xinluo/api/locale', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ uiLanguage: lang }),
+            }).catch(() => {});
+          } catch (error) {
+            // best effort; the host falls back to the DSH preference or zh
+          }
+        };
+        ctx.effect(() => {
+          pushUiLanguage();
+          if (typeof ctx.locale.subscribe !== 'function') return undefined;
+          return ctx.locale.subscribe(pushUiLanguage);
+        }, 'xinluo: ui language mirror');
 
         ctx.effect(
           () => ctx.actionCards.register({
@@ -3496,6 +3692,7 @@ window.__ModuleLoader__.load({
         normalizeRenderTheme, nodeStyleForTheme, collisionsForRecord, layoutGraph, recurrenceCount, recurrenceHits, projectView,
         parseXinluoCardDetails, splitShineCandidates, renderThemeOptions,
         normalizeMemoryStrictness, memoryStrictnessOptions: () => MEMORY_STRICTNESS_OPTIONS.map(option => option.id),
+        normalizeLanguageSetting, languageOptions: () => LANGUAGE_OPTIONS.map(option => option.id),
         plumSlots: PLUM_SLOTS, plumLightingOrder: PLUM_LIGHTING_ORDER, plumPaintingImage: PLUM_PAINTING_IMAGE,
         conclusionNewRecordLines,
       },
